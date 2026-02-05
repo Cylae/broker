@@ -1,44 +1,80 @@
-# Trading Bot Simulation
+# Autonomous Multi-Model AI Trading System
 
-This project implements a simple trading bot simulation in pure Python. It generates synthetic price data, applies a moving average crossover strategy, and backtests the strategy to calculate returns.
+This project is a Python-based trading architecture that connects to the **Interactive Brokers (IBKR) API** via a Gateway, uses **OpenRouter** to access various LLMs (Grok, GPT-4, Claude, Mistral), and executes trades based on AI analysis.
 
-## Structure
+It is designed to be a replica of the system demonstrated in the "Autonomous Multi-Model AI Trading System" video.
 
-- `trading_bot/`: Contains the source code.
-  - `data_loader.py`: Generates synthetic price data using a random walk.
-  - `strategy.py`: Implements the Moving Average Crossover strategy.
-  - `backtester.py`: Simulates trading and calculates performance.
-- `tests/`: Contains unit tests.
-- `main.py`: Entry point to run a simulation.
+## Features
+
+- **IBKR Integration**: Connects to IB Gateway using `ib_insync`.
+- **AI Decision Making**: Uses OpenRouter (OpenAI compatible API) to prompt LLMs for trade decisions.
+- **Tool Use/Function Calling**: Ensures LLMs output structured trade commands (Buy/Sell/Hold, Quantity, Symbol).
+- **Hallucination Protection**: Validates that the AI is trading the correct symbol.
+- **Streamlit Dashboard**: Real-time interface to control the bot, view logs, and monitor positions.
+
+## Prerequisites
+
+1.  **Python 3.10+**
+2.  **Interactive Brokers Gateway (or TWS)**:
+    *   Must be running and accepting connections on port `4002` (or configured port).
+    *   Enable "ActiveX and Socket Clients".
+    *   Disable "Read-Only API" if you intend to trade.
+3.  **OpenRouter API Key**: Obtain a key from [OpenRouter](https://openrouter.ai/).
+
+## Installation
+
+1.  Clone the repository.
+2.  Install dependencies:
+    ```bash
+    pip install ib_insync streamlit pandas openai python-dotenv nest_asyncio
+    ```
+
+## Configuration
+
+1.  Copy `.env.example` to `.env`:
+    ```bash
+    cp .env.example .env
+    ```
+2.  Edit `.env` and fill in your details:
+    ```
+    IB_ACCOUNT=DU12345
+    OPENROUTER_API_KEY=sk-or-v1-...
+    IB_GATEWAY_HOST=127.0.0.1
+    IB_GATEWAY_PORT=4002
+    ```
 
 ## Usage
 
-### Prerequisites
+### Running the Dashboard
 
-- Python 3.x
-
-### Running the Simulation
-
-Run the `main.py` script to generate data and run a backtest:
+Start the Streamlit dashboard:
 
 ```bash
-python3 main.py
+streamlit run dashboard.py
 ```
+
+From the dashboard, you can:
+- Enter your API Key (if not set in env).
+- Select symbols to trade.
+- Start and Stop the trading engine.
+- View real-time AI reasoning and logs.
 
 ### Running Tests
 
-Run the unit tests using `unittest`:
+Run the test suite to verify the logic:
 
 ```bash
 python3 -m unittest discover tests
 ```
 
-## Strategy
+## Security & Disclaimer
 
-The bot uses a **Moving Average Crossover** strategy:
-- **Buy** when the short-term moving average crosses *above* the long-term moving average.
-- **Sell** when the short-term moving average crosses *below* the long-term moving average.
+**WARNING: THIS SOFTWARE IS FOR EDUCATIONAL PURPOSES ONLY.**
 
-## Disclaimer
+- **Real Money Risk**: Trading involves significant financial risk. This bot uses AI which can hallucinate or make poor decisions.
+- **Paper Trading**: Always test on a **Paper Trading** account first.
+- **API Security**: Keep your API keys secure. Do not commit `.env` to version control.
 
-This software is for educational purposes only. Do not use it for real trading.
+## Legacy Simulation
+
+The original Moving Average simulation is still available via `python3 main.py`.
