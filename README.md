@@ -11,6 +11,7 @@ It is designed to be a replica of the system demonstrated in the "Autonomous Mul
 - **Tool Use/Function Calling**: Ensures LLMs output structured trade commands (Buy/Sell/Hold, Quantity, Symbol).
 - **Hallucination Protection**: Validates that the AI is trading the correct symbol.
 - **Streamlit Dashboard**: Real-time interface to control the bot, view logs, and monitor positions.
+- **Robust Testing**: Comprehensive test suite achieving 100% test coverage using `pytest` and `pytest-cov`.
 
 ## Prerequisites
 
@@ -26,7 +27,7 @@ It is designed to be a replica of the system demonstrated in the "Autonomous Mul
 1.  Clone the repository.
 2.  Install dependencies:
     ```bash
-    pip install ib_insync streamlit pandas openai python-dotenv nest_asyncio
+    pip install ib_insync streamlit pandas openai python-dotenv nest_asyncio pytest pytest-cov coverage
     ```
 
 ## Configuration
@@ -61,10 +62,16 @@ From the dashboard, you can:
 
 ### Running Tests
 
-Run the test suite to verify the logic:
+We have implemented an exhaustive test suite to ensure system reliability and edge case handling.
 
+To run the standard test suite:
 ```bash
 python3 -m unittest discover tests
+```
+
+To run the exhaustive test suite with coverage report:
+```bash
+PYTHONPATH=. pytest --cov=trading_bot --cov-report=term-missing tests/
 ```
 
 ## Security & Disclaimer

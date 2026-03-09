@@ -71,5 +71,13 @@ class TestBacktester(unittest.TestCase):
         self.assertAlmostEqual(results['final_value'], 110)
         self.assertAlmostEqual(results['return'], 0.1)
 
+
+class TestBaseStrategy(unittest.TestCase):
+    def test_strategy_base_class(self):
+        from trading_bot.strategy import Strategy
+        strategy = Strategy()
+        with self.assertRaises(NotImplementedError):
+            strategy.generate_signals([1, 2, 3])
+
 if __name__ == '__main__':
     unittest.main()
