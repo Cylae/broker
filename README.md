@@ -6,11 +6,13 @@ It is designed to be a replica of the system demonstrated in the "Autonomous Mul
 
 ## Features
 
-- **IBKR Integration**: Connects to IB Gateway using `ib_insync`.
-- **AI Decision Making**: Uses OpenRouter (OpenAI compatible API) to prompt LLMs for trade decisions.
+- **IBKR Integration**: Connects to IB Gateway using `ib_insync`. Data requests run concurrently to eliminate I/O blocking.
+- **AI Decision Making**: Uses OpenRouter (OpenAI compatible API) to prompt LLMs for trade decisions. Analysis is run using asynchronous threading.
 - **Tool Use/Function Calling**: Ensures LLMs output structured trade commands (Buy/Sell/Hold, Quantity, Symbol).
-- **Hallucination Protection**: Validates that the AI is trading the correct symbol.
+- **Hallucination Protection**: Validates that the AI is trading the correct symbol and safely defaults to HOLD if parsing fails due to bad JSON.
 - **Streamlit Dashboard**: Real-time interface to control the bot, view logs, and monitor positions.
+- **Optimized Strategy Processing**: Sliding window algorithms cut processing time significantly on large datasets.
+- **Stable and Leaks Patched**: Log outputs strictly cap memory footprint on prolonged uptime.
 
 ## Prerequisites
 
