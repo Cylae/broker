@@ -50,6 +50,49 @@ class IBConnector:
             logger.error(f"Error fetching data for {symbol}: {e}")
             return None
 
+    def get_market_data_batch(self, symbols):
+        """Fetches current market data for multiple symbols concurrently."""
+        if not self.connected:
+            logger.warning("Not connected to IBKR. returning mock data for safely.")
+            return {}
+
+        results = {}
+        contracts = []
+        tickers = {}
+
+        try:
+            # Prepare contracts and request data
+            for symbol in symbols:
+                contract = Stock(symbol, 'SMART', 'USD')
+                contracts.append(contract)
+
+            # Qualify all contracts at once
+            self.ib.qualifyContracts(*contracts)
+
+            # Request market data for all qualified contracts
+            for contract in contracts:
+                ticker = self.ib.reqMktData(contract, '', False, False)
+                tickers[contract.symbol] = (contract, ticker)
+
+            # Sleep once for all tickers to populate
+            self.ib.sleep(2)
+
+            # Collect data and cleanup
+            for symbol, (contract, ticker) in tickers.items():
+                results[symbol] = {
+                    "symbol": symbol,
+                    "bid": ticker.bid,
+                    "ask": ticker.ask,
+                    "last": ticker.last,
+                    "close": ticker.close
+                }
+                self.ib.cancelMktData(contract)
+
+            return results
+        except Exception as e:
+            logger.error(f"Error fetching batch data: {e}")
+            return {}
+
     def place_order(self, symbol, action, quantity):
         """Places a market order."""
         if not self.connected:

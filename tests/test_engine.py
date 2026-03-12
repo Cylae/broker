@@ -11,7 +11,7 @@ class TestTradingEngine(unittest.TestCase):
         mock_ai = MockAIAgent.return_value
 
         # Setup mocks
-        mock_ib.get_market_data.return_value = {"symbol": "AAPL", "last": 100}
+        mock_ib.get_market_data_batch.return_value = {"AAPL": {"symbol": "AAPL", "last": 100}}
         mock_ai.analyze_market.return_value = {"action": "BUY", "quantity": 10, "symbol": "AAPL", "reasoning": "Good"}
         mock_ib.place_order.return_value = MagicMock()
 
@@ -19,7 +19,7 @@ class TestTradingEngine(unittest.TestCase):
         engine.running = True
         engine.run_cycle()
 
-        mock_ib.get_market_data.assert_called_with("AAPL")
+        mock_ib.get_market_data_batch.assert_called_with(["AAPL"])
         mock_ai.analyze_market.assert_called()
         mock_ib.place_order.assert_called_with("AAPL", "BUY", 10)
 

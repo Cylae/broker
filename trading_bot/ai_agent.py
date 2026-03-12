@@ -89,7 +89,16 @@ class AIAgent:
             if message.tool_calls:
                 tool_call = message.tool_calls[0]
                 if tool_call.function.name == "execute_trade":
-                    arguments = json.loads(tool_call.function.arguments)
+                    try:
+                        arguments = json.loads(tool_call.function.arguments)
+                    except json.JSONDecodeError as e:
+                        logger.error(f"Failed to parse tool call arguments as JSON: {e}")
+                        return {
+                            "action": "HOLD",
+                            "symbol": market_data.get('symbol'),
+                            "quantity": 0,
+                            "reasoning": "AI generated malformed JSON arguments."
+                        }
 
                     # Basic Hallucination Check
                     if arguments.get('symbol') != market_data.get('symbol'):

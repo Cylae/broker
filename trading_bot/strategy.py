@@ -8,13 +8,17 @@ class MovingAverageCrossoverStrategy(Strategy):
         self.long_window = long_window
 
     def _calculate_sma(self, prices, window):
-        smas = []
-        for i in range(len(prices)):
-            if i < window - 1:
-                smas.append(None)
-            else:
-                window_sum = sum(prices[i - window + 1 : i + 1])
-                smas.append(window_sum / window)
+        if len(prices) < window:
+            return [None] * len(prices)
+
+        smas = [None] * (window - 1)
+        window_sum = sum(prices[:window])
+        smas.append(window_sum / window)
+
+        for i in range(window, len(prices)):
+            window_sum += prices[i] - prices[i - window]
+            smas.append(window_sum / window)
+
         return smas
 
     def generate_signals(self, prices):
